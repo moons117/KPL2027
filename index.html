@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KPL 2027 观赛</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(47,111,178,.15)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#dcecfb;color:#17324f;font-size:15px;line-height:1.55;overflow-x:hidden}
+button,input,select,textarea,label{touch-action:manipulation}
+.wrap{max-width:720px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+header h1{font-size:23px;margin:4px 0 2px;line-height:1.3}
+.sub{font-size:13px;color:#4a6a8a;margin-bottom:8px;line-height:1.5}
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(220,236,251,.96);padding:8px 0 10px;margin:0 -2px}
+.toggles{display:flex;gap:8px}
+.toggles button{flex:1;min-height:48px;padding:10px 6px;border:1px solid #9dbfdd;border-radius:12px;background:#fff;font-size:15px;font-weight:600;color:#17324f;cursor:pointer}
+.toggles button.on{background:#2f6fb2;color:#fff;border-color:#2f6fb2}
+.controls{display:flex;gap:8px;margin-top:8px}
+.controls input[type=search]{flex:1;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #9dbfdd;border-radius:12px;font-size:16px;background:#fff;color:#17324f}
+.controls select{flex:0 0 38%;min-width:0;min-height:48px;padding:10px 6px;border:1px solid #9dbfdd;border-radius:12px;font-size:16px;background:#fff;color:#17324f}
+.panel{background:#f4f9ff;border:1px solid #b9d2ee;border-radius:12px;padding:12px;margin:4px 0 10px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.panel b{color:#1d4e79}
+h2.date{font-size:16px;margin:20px 2px 8px;color:#1d4e79}
+.card{background:#fff;border:1px solid #b9d2ee;border-radius:14px;margin:10px 0;overflow:hidden}
+.head{padding:14px 14px 12px;cursor:pointer;min-height:56px}
+.row1{display:flex;align-items:center;gap:10px}
+.teams{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.score{font-size:20px;font-weight:700;color:#1d4e79;white-space:nowrap}
+.meta{font-size:13px;color:#5b7a99;margin-top:5px;line-height:1.55;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:12px;line-height:1.4;padding:3px 9px;border-radius:20px;background:#e3eefb;color:#1d4e79;margin:5px 5px 0 0;overflow-wrap:anywhere}
+.badge.change{background:#ffe9c9;color:#8a5a00}
+.badge.live{background:#ffd9d9;color:#a11}
+.badge.note{background:#dff3e2;color:#1e6b34}
+.badge.second{background:#efe4fb;color:#5b3391}
+.detail{display:none;border-top:1px solid #e1edf9;padding:14px}
+.card.open .detail{display:block}
+.watch{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.watch button{flex:1 1 calc(50% - 4px);min-height:48px;padding:10px 8px;border:1px solid #9dbfdd;border-radius:24px;background:#f4f9ff;font-size:15px;cursor:pointer;color:#17324f}
+.watch button.on{background:#2f6fb2;color:#fff;border-color:#2f6fb2;font-weight:600}
+.gwatch{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
+.gwatch label{flex:1 1 calc(33.333% - 6px);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 6px;border:1px solid #9dbfdd;border-radius:24px;background:#f4f9ff;font-size:15px;cursor:pointer}
+.gwatch label.on{background:#2f6fb2;color:#fff;border-color:#2f6fb2;font-weight:600}
+.gwatch input{margin:0;accent-color:#2f6fb2;width:20px;height:20px;flex:none}
+.badge.watched{background:#e3eefb;color:#1d4e79}
+.gwatched{display:flex;align-items:center;gap:8px;min-height:48px;font-size:15px;color:#1d4e79;font-weight:600;cursor:pointer;margin:2px 0 6px}
+.gwatched input{margin:0;accent-color:#2f6fb2;width:22px;height:22px;flex:none}
+label.lab{display:block;font-size:14px;color:#1d4e79;margin:14px 0 6px;font-weight:600}
+input.txt,textarea{width:100%;min-height:48px;padding:11px 12px;border:1px solid #b9d2ee;border-radius:10px;font-size:16px;font-family:inherit;background:#fbfdff;color:#17324f;scroll-margin-top:140px}
+textarea{min-height:88px;resize:vertical;line-height:1.6}
+.saved{font-size:12px;color:#7a97b3;margin-top:4px;min-height:16px}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;font-size:14px;padding:8px 14px;border:1px solid #cbb7ec;border-radius:22px;background:#f6f0fd;color:#5b3391;cursor:pointer}
+.game{border:1px solid #d7e6f5;border-radius:12px;margin:10px 0;background:#fbfdff;overflow:hidden}
+.ghead{padding:12px 14px;cursor:pointer;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:54px}
+.ghead .t{flex:1;min-width:0;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.gdetail{display:none;border-top:1px solid #e1edf9;padding:12px 14px;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.game.open .gdetail{display:block}
+.bp{overflow-wrap:anywhere}
+.bp b{color:#1d4e79}
+.mvp{background:#fff7e0;border:1px solid #f0dc9a;border-radius:10px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
+.src{font-size:12px;color:#7a97b3;line-height:1.6;overflow-wrap:anywhere;margin-top:8px}
+.src a{color:#2f6fb2}
+.empty{color:#7a97b3;font-size:14px}
+body.hide-notes .personal{display:none!important}
+footer{margin-top:28px;font-size:13px;color:#5b7a99;line-height:1.7}
+footer button{min-height:48px;padding:10px 16px;border:1px solid #9dbfdd;border-radius:12px;background:#fff;font-size:15px;margin:0 8px 8px 0;cursor:pointer;color:#17324f}
+@media (max-width:430px){
+.wrap{padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+.teams{font-size:16px}
+.score{font-size:19px}
+.detail,.gdetail{padding:12px}
+.head{padding:13px 12px 11px}
+.gwatch label{flex-basis:calc(33.333% - 6px);font-size:14px}
+.controls select{flex-basis:36%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>KPL 2027 观赛</h1>
+<div class="sub">最后更新：2026-12-30 17:56 · 批注保存在你自己的浏览器里</div>
+<div class="toolbar">
+<div class="toggles">
+<button id="btnScore" type="button">隐藏比分</button>
+<button id="btnNotes" type="button">隐藏批注</button>
+</div>
+<div class="controls">
+<input type="search" id="q" placeholder="搜队名或二路主播">
+<select id="teamSel"><option value="">全部战队</option></select>
+</div>
+</div>
+<div class="panel" id="todayPanel"></div>
+</header>
+<main id="list"></main>
+<footer>
+<div>换手机前记得备份你的批注：</div>
+<div style="margin:8px 0">
+<button id="btnExport" type="button">导出批注备份</button>
+<button id="btnImport" type="button">导入批注备份</button>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none">
+</div>
+<div id="footMsg"></div>
+</footer>
+</div>
+<datalist id="secondList"></datalist>
+<script>
+var DATA = {"matches":[{"bo":5,"changeFlag":"BP/MVP更新","city":"上海","event":"春季赛","groupName":"第三组","matchDate":"2026-12-30","matchTime":"14:00","scoreA":2,"scoreB":3,"source":"虎扑赛后帖（BP/比分）；MVP优先核对KPL官方微博","sourceUrl":"https://bbs.hupu.com/645034733.html","stableKey":"2027-spring-r1-31","stage":"常规赛第一轮","status":"finished","teamA":"西安WE","teamB":"深圳DYG","updatedAt":"2026-12-30T09:32:49.182Z","venue":"上海KPL电竞中心"},{"bo":5,"changeFlag":"BP/MVP更新","city":"成都","event":"春季赛","groupName":"第一组","matchDate":"2026-12-30","matchTime":"17:00","scoreA":1,"scoreB":0,"source":"虎扑赛后帖（BP/比分）；MVP核对KPL官方微博","sourceUrl":"https://bbs.hupu.com/645035500.html","stableKey":"2027-spring-r1-01","stage":"常规赛第一轮","status":"live","teamA":"成都AG超玩会","teamB":"长沙TES.A","updatedAt":"2026-12-30T09:56:42.289Z","venue":"成都AG电竞中心"},{"bo":5,"changeFlag":null,"city":"重庆","event":"春季赛","groupName":"第二组","matchDate":"2026-12-30","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-16","stage":"常规赛第一轮","status":"scheduled","teamA":"重庆狼队","teamB":"北京WB","updatedAt":"2026-12-30T09:32:20.895Z","venue":"重庆狼队竞演中心"},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2026-12-31","matchTime":"14:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-17","stage":"常规赛第一轮","status":"scheduled","teamA":"上海EDG.M","teamB":"常山UUG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2026-12-31","matchTime":"17:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-32","stage":"常规赛第一轮","status":"scheduled","teamA":"桐乡情久","teamB":"佛山DRG.TCG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2026-12-31","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-02","stage":"常规赛第一轮","status":"scheduled","teamA":"北京JDG","teamB":"武汉eStarPro","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-01","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-33","stage":"常规赛第一轮","status":"scheduled","teamA":"南通Hero久竞","teamB":"西安WE","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-01","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-34","stage":"常规赛第一轮","status":"scheduled","teamA":"KSG","teamB":"深圳DYG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"上海","event":"春季赛","groupName":"第一组","matchDate":"2027-01-01","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-03","stage":"常规赛第一轮","status":"scheduled","teamA":"广州TTG","teamB":"上海RNG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":"上海KPL电竞中心"},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-02","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-04","stage":"常规赛第一轮","status":"scheduled","teamA":"北京JDG","teamB":"成都AG超玩会","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-02","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-18","stage":"常规赛第一轮","status":"scheduled","teamA":"济南RW侠","teamB":"上海EDG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-02","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-19","stage":"常规赛第一轮","status":"scheduled","teamA":"杭州LGD.NBW","teamB":"北京WB","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-03","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-20","stage":"常规赛第一轮","status":"scheduled","teamA":"重庆狼队","teamB":"常山UUG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-03","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-35","stage":"常规赛第一轮","status":"scheduled","teamA":"南通Hero久竞","teamB":"KSG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"上海","event":"春季赛","groupName":"第一组","matchDate":"2027-01-03","matchTime":"17:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-05","stage":"常规赛第一轮","status":"scheduled","teamA":"广州TTG","teamB":"武汉eStarPro","updatedAt":"2026-12-30T09:32:20.895Z","venue":"上海KPL电竞中心"},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-06","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-06","stage":"常规赛第一轮","status":"scheduled","teamA":"上海RNG.M","teamB":"武汉eStarPro","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-06","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-21","stage":"常规赛第一轮","status":"scheduled","teamA":"杭州LGD.NBW","teamB":"济南RW侠","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-06","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-36","stage":"常规赛第一轮","status":"scheduled","teamA":"KSG","teamB":"佛山DRG.TCG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-07","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-07","stage":"常规赛第一轮","status":"scheduled","teamA":"北京JDG","teamB":"长沙TES.A","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-07","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-22","stage":"常规赛第一轮","status":"scheduled","teamA":"北京WB","teamB":"常山UUG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-07","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-37","stage":"常规赛第一轮","status":"scheduled","teamA":"深圳DYG","teamB":"桐乡情久","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-08","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-38","stage":"常规赛第一轮","status":"scheduled","teamA":"南通Hero久竞","teamB":"佛山DRG.TCG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-08","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-39","stage":"常规赛第一轮","status":"scheduled","teamA":"KSG","teamB":"西安WE","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"重庆","event":"春季赛","groupName":"第二组","matchDate":"2027-01-08","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-23","stage":"常规赛第一轮","status":"scheduled","teamA":"重庆狼队","teamB":"上海EDG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":"重庆狼队竞演中心"},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-09","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-24","stage":"常规赛第一轮","status":"scheduled","teamA":"北京WB","teamB":"济南RW侠","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-09","matchTime":"17:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-08","stage":"常规赛第一轮","status":"scheduled","teamA":"北京JDG","teamB":"上海RNG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"成都","event":"春季赛","groupName":"第一组","matchDate":"2027-01-09","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-09","stage":"常规赛第一轮","status":"scheduled","teamA":"成都AG超玩会","teamB":"广州TTG","updatedAt":"2026-12-30T09:32:20.895Z","venue":"成都AG电竞中心"},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-10","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-10","stage":"常规赛第一轮","status":"scheduled","teamA":"武汉eStarPro","teamB":"长沙TES.A","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-10","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-25","stage":"常规赛第一轮","status":"scheduled","teamA":"重庆狼队","teamB":"杭州LGD.NBW","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-10","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-40","stage":"常规赛第一轮","status":"scheduled","teamA":"桐乡情久","teamB":"西安WE","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-13","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-26","stage":"常规赛第一轮","status":"scheduled","teamA":"杭州LGD.NBW","teamB":"上海EDG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-13","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-27","stage":"常规赛第一轮","status":"scheduled","teamA":"济南RW侠","teamB":"常山UUG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-13","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-41","stage":"常规赛第一轮","status":"scheduled","teamA":"桐乡情久","teamB":"KSG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-14","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-11","stage":"常规赛第一轮","status":"scheduled","teamA":"长沙TES.A","teamB":"上海RNG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-14","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-42","stage":"常规赛第一轮","status":"scheduled","teamA":"深圳DYG","teamB":"佛山DRG.TCG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"北京","event":"春季赛","groupName":"第一组","matchDate":"2027-01-14","matchTime":"20:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-12","stage":"常规赛第一轮","status":"scheduled","teamA":"北京JDG","teamB":"广州TTG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-15","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-13","stage":"常规赛第一轮","status":"scheduled","teamA":"成都AG超玩会","teamB":"武汉eStarPro","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-15","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-28","stage":"常规赛第一轮","status":"scheduled","teamA":"杭州LGD.NBW","teamB":"常山UUG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-15","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-43","stage":"常规赛第一轮","status":"scheduled","teamA":"南通Hero久竞","teamB":"桐乡情久","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-16","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-29","stage":"常规赛第一轮","status":"scheduled","teamA":"北京WB","teamB":"上海EDG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第二组","matchDate":"2027-01-16","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-30","stage":"常规赛第一轮","status":"scheduled","teamA":"重庆狼队","teamB":"济南RW侠","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-16","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-44","stage":"常规赛第一轮","status":"scheduled","teamA":"佛山DRG.TCG","teamB":"西安WE","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第一组","matchDate":"2027-01-17","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-15","stage":"常规赛第一轮","status":"scheduled","teamA":"成都AG超玩会","teamB":"上海RNG.M","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":null,"event":"春季赛","groupName":"第三组","matchDate":"2027-01-17","matchTime":null,"scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-45","stage":"常规赛第一轮","status":"scheduled","teamA":"南通Hero久竞","teamB":"深圳DYG","updatedAt":"2026-12-30T09:32:20.895Z","venue":null},{"bo":5,"changeFlag":null,"city":"上海","event":"春季赛","groupName":"第一组","matchDate":"2027-01-17","matchTime":"17:00","scoreA":null,"scoreB":null,"source":"中文维基「王者荣耀职业联赛2027年春季赛」赛程表","sourceUrl":"https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%80%85%E8%8D%A3%E8%80%80%E8%81%8C%E4%B8%9A%E8%81%94%E8%B5%9B2027%E5%B9%B4%E6%98%A5%E5%AD%A3%E8%B5%9B","stableKey":"2027-spring-r1-14","stage":"常规赛第一轮","status":"scheduled","teamA":"广州TTG","teamB":"长沙TES.A","updatedAt":"2026-12-30T09:32:20.895Z","venue":"上海KPL电竞中心"}],"games":[{"blueBans":"夏侯惇、沈梦溪、猪八戒、安琪拉、镜","bluePicks":"无幻·马超、安凉·赵云、筱雨·王维、小小飞·卢雅娜、帆帆·鲁班大师","blueTeam":"长沙TES.A","gameNo":1,"matchKey":"2027-spring-r1-01","mvpHero":"小乔","mvpPlayer":"成都AG超玩会·七","mvpSource":"KPL官方微博 2026-12-30 第一局MVP帖（官方帖文）","redBans":"黄忠、海月、女娲、海诺、后羿","redPicks":"小落·夏洛特、染详·云缨、七·小乔、小麦·敖隐、大帅·元流之子（辅助）","redTeam":"成都AG超玩会","sourceUrl":"https://m.weibo.cn/status/5381883867170321","winner":"成都AG超玩会"},{"blueBans":"沈梦溪、钟馗、关羽、赵云、裴擒虎","bluePicks":"小乐·曹操、钟意·夏侯惇、向鱼·嬴政、钎城·苍、久酷·太乙真人","blueTeam":"深圳DYG","gameNo":1,"matchKey":"2027-spring-r1-31","mvpHero":"夏侯惇","mvpPlayer":"深圳DYG·钟意","mvpSource":"KPL官方微博 2026-12-30 14:54","redBans":"鲁班大师、盾山、镜、不知火舞、海月","redPicks":"文涛·夏洛特、秋月·大司命、明崽·安琪拉、蓝桉·莱西奥、九幽·张飞","redTeam":"西安WE","sourceUrl":"https://weibo.com/6074356560/RykZ75OJx","winner":"深圳DYG"},{"blueBans":"沈梦溪、钟馗、裴擒虎、阿古朵、赵云","bluePicks":"文涛·曹操、秋月·铠、明崽·海月、蓝桉·戈娅、九幽·太乙真人","blueTeam":"西安WE","gameNo":2,"matchKey":"2027-spring-r1-31","mvpHero":"云缨","mvpPlayer":"深圳DYG·钟意","mvpSource":"KPL官方微博 2026-12-30 15:29（新浪镜像全文）","redBans":"鲁班大师、盾山、杨戬、夏侯惇、橘右京","redPicks":"小乐·狂铁、钟意·云缨、向鱼·武则天、钎城·百里守约、久酷·苏烈","redTeam":"深圳DYG","sourceUrl":"https://www.sina.cn/news/detail/5381846897527797.html","winner":"深圳DYG"},{"blueBans":"苏烈、钟馗、小乔、女娲、西施","bluePicks":"小乐·关羽、钟意·大司命、向鱼·沈梦溪、钎城·莱西奥、久酷·少司缘","blueTeam":"深圳DYG","gameNo":3,"matchKey":"2027-spring-r1-31","mvpHero":"墨子","mvpPlayer":"西安WE·九幽","mvpSource":"KPL官方微博 2026-12-30 16:07","redBans":"鲁班大师、盾山、马超、公孙离、夏洛特","redPicks":"文涛·司空震、秋月·夏侯惇、明崽·王维、蓝桉·敖隐、九幽·墨子","redTeam":"西安WE","sourceUrl":"https://weibo.com/6074356560/Rylste45V","winner":"西安WE"},{"blueBans":"沈梦溪、苏烈、少司缘、孙权、苍","bluePicks":"小乐·司空震、钟意·赵云、向鱼·王维、钎城·戈娅、久酷·墨子","blueTeam":"深圳DYG","gameNo":4,"matchKey":"2027-spring-r1-31","mvpHero":"裴擒虎","mvpPlayer":"西安WE·秋月","mvpSource":"KPL官方微博 2026-12-30 16:45","redBans":"鲁班大师、盾山、安琪拉、张飞、海月","redPicks":"文涛·项羽、秋月·裴擒虎、明崽·武则天、蓝桉·百里守约、九幽·空空儿","redTeam":"西安WE","sourceUrl":"https://weibo.com/6074356560/RylI3ivCY","winner":"西安WE"},{"blueBans":"苏烈、少司缘、关羽、影、黄忠","bluePicks":"小乐·夏洛特、钟意·铠、向鱼·金蝉、钎城·鲁班七号、久酷·盾山","blueTeam":"深圳DYG","gameNo":5,"matchKey":"2027-spring-r1-31","mvpHero":"鲁班七号","mvpPlayer":"深圳DYG·钎城","mvpSource":"KPL官方微博 2026-12-30 17:16","redBans":"鲁班大师、项羽、镜、裴擒虎、猪八戒","redPicks":"文涛·马超、秋月·哪吒、明崽·小乔、蓝桉·元流之子（射手）、九幽·钟馗","redTeam":"西安WE","sourceUrl":"https://weibo.com/6074356560/RylUKngZH","winner":"深圳DYG"}],"lastSuccess":"2026-12-30T17:56:42+08:00"};
+var LS_PREFIX = "kpl2027f:";
+function lsGet(k, d){ try{ var v=localStorage.getItem(LS_PREFIX+k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(LS_PREFIX+k, JSON.stringify(v)); }catch(e){} }
+var settings = lsGet("settings", {hideScore:false, hideNotes:false});
+var openMatches = {}, openGames = {};
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function mRec(key){
+  var r=lsGet("match:"+key, {watch:"",second:"",note:"",watchedGames:[]});
+  if(!r||typeof r!=="object") r={};
+  if(!Array.isArray(r.watchedGames)) r.watchedGames=[];
+  r.watchedGames=r.watchedGames.map(Number).filter(function(n){return n>=1;});
+  r.watch=r.watch||""; r.second=r.second||""; r.note=r.note||"";
+  return r;
+}
+function playedNos(m){ return (gamesByMatch[m.stableKey]||[]).map(function(g){return g.gameNo;}); }
+function autoWatch(m,rec){
+  // 勾满已打小局 -> 自动完整看过（现场看过不改）；取消勾选后回到看了一部分，不锁死
+  var played=playedNos(m);
+  var target=played.length?played:gameSlots(m).map(function(s){return s.no;});
+  var all=target.length&&target.every(function(n){return rec.watchedGames.indexOf(n)>=0;});
+  if(rec.watch==="onsite") return;
+  if(all) rec.watch="full";
+  else if(rec.watchedGames.length) rec.watch="partial";
+  else if(rec.watch==="full") rec.watch="partial";
+}
+function gRec(key,no){ return lsGet("game:"+key+":"+no, {note:"",second:""}); }
+var gamesByMatch = {};
+DATA.games.forEach(function(g){ (gamesByMatch[g.matchKey]=gamesByMatch[g.matchKey]||[]).push(g); });
+Object.keys(gamesByMatch).forEach(function(k){ gamesByMatch[k].sort(function(a,b){return a.gameNo-b.gameNo;}); });
+var matches = DATA.matches.slice().sort(function(a,b){
+  return (a.matchDate+" "+(a.matchTime||"99:99")).localeCompare(b.matchDate+" "+(b.matchTime||"99:99"));
+});
+function todayStr(){ var d=new Date(); function p(n){return (n<10?"0":"")+n;} return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function fmtDate(s){ var p=s.split("-"); return Number(p[1])+"月"+Number(p[2])+"日"; }
+function statusText(m){ return m.status==="finished"?"已结束":(m.status==="live"?"进行中":"未开始"); }
+function scoreText(m){
+  if(m.scoreA==null||m.scoreB==null) return "vs";
+  if(settings.hideScore) return "• : •";
+  return m.scoreA+" : "+m.scoreB;
+}
+function secondHistory(){
+  var set={}, out=[];
+  for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k && k.indexOf(LS_PREFIX)===0 && k!==LS_PREFIX+"settings"){
+      try{ var v=JSON.parse(localStorage.getItem(k)); if(v&&v.second&&!set[v.second]){set[v.second]=1;out.push(v.second);} }catch(e){}
+    }
+  }
+  return out.sort();
+}
+function refreshSecondList(){
+  document.getElementById("secondList").innerHTML =
+    secondHistory().map(function(s){return '<option value="'+esc(s)+'">';}).join("");
+}
+function chipsHtml(){
+  var h=secondHistory();
+  if(!h.length) return "";
+  return '<div class="chips personal">'+h.map(function(s){
+    return '<button type="button" data-chip="'+esc(s)+'">'+esc(s)+'</button>';
+  }).join("")+"</div>";
+}
+function renderToday(){
+  var t=todayStr();
+  var today=matches.filter(function(m){return m.matchDate===t;});
+  var next=matches.filter(function(m){return m.matchDate>t && m.status!=="finished";})[0]
+        || matches.filter(function(m){return m.matchDate===t && m.status==="scheduled";})[0];
+  var html="";
+  if(today.length){
+    html+="<b>今日比赛（"+fmtDate(t)+"）</b><br>"+today.map(function(m){
+      return esc(m.matchTime||"时间待定")+" "+esc(m.teamA)+" "+scoreText(m)+" "+esc(m.teamB)+"（"+statusText(m)+"）";
+    }).join("<br>");
+  }else{
+    html+="<b>今日无比赛</b>";
+  }
+  if(next){
+    html+="<br><b>下一场：</b>"+fmtDate(next.matchDate)+" "+esc(next.matchTime||"时间待定")+" "+esc(next.teamA)+" vs "+esc(next.teamB);
+  }
+  document.getElementById("todayPanel").innerHTML=html;
+}
+var WATCH=[["full","完整看过"],["partial","看了一部分"],["none","没看"],["onsite","现场看过"]];
+function gameSlots(m){
+  var gs=gamesByMatch[m.stableKey]||[];
+  var n=(m.status==="finished"&&gs.length)?gs.length:Math.max(m.bo||5,gs.length);
+  var out=[];
+  for(var i=1;i<=n;i++){
+    var g=null;
+    gs.forEach(function(x){ if(x.gameNo===i) g=x; });
+    out.push({no:i,g:g});
+  }
+  return out;
+}
+function matchCard(m){
+  var rec=mRec(m.stableKey);
+  var slots=gameSlots(m);
+  var notedGames=slots.filter(function(s){return gRec(m.stableKey,s.no).note;}).map(function(s){return s.no;});
+  var badges="";
+  if(m.changeFlag) badges+='<span class="badge change">'+esc(m.changeFlag)+'</span>';
+  if(m.status==="live") badges+='<span class="badge live">进行中</span>';
+  if(rec.watch==="partial"||rec.watch==="full"||rec.watch==="onsite"){
+    var wlabel=rec.watch==="full"?"完整看过":(rec.watch==="onsite"?"现场看过":"看了一部分");
+    if(rec.watch!=="full"&&rec.watchedGames.length) wlabel+=" · 第"+rec.watchedGames.slice().sort(function(a,b){return a-b;}).join("、")+"局";
+    badges+='<span class="badge watched personal">'+esc(wlabel)+'</span>';
+  }
+  if(rec.second) badges+='<span class="badge second personal">二路：'+esc(rec.second)+'</span>';
+  if(rec.note||notedGames.length){
+    badges+='<span class="badge note personal">已批注'+(notedGames.length?"（第"+notedGames.join("、")+"局）":"")+'</span>';
+  }
+  var meta=[m.event,m.stage,m.groupName,"BO"+(m.bo||5),m.matchTime||"时间待核实",m.city||"",m.venue||""].filter(Boolean).join(" · ");
+  var watchBtns=WATCH.map(function(w){
+    return '<button type="button" data-watch="'+w[0]+'" class="'+(rec.watch===w[0]?"on":"")+'">'+w[1]+'</button>';
+  }).join("");
+  var gamesHtml=slots.map(function(s){ return gameHtml(m,s); }).join("");
+  return '<article class="card'+(openMatches[m.stableKey]?" open":"")+'" data-key="'+esc(m.stableKey)+'">'
+    +'<div class="head" data-toggle-match><div class="row1"><div class="teams">'+esc(m.teamA)+' <span style="color:#7a97b3;font-weight:400">vs</span> '+esc(m.teamB)+'</div>'
+    +'<div class="score">'+scoreText(m)+'</div></div>'
+    +'<div class="meta">'+esc(meta)+'</div>'+badges+'</div>'
+    +'<div class="detail">'
+    +'<div class="personal"><label class="lab">看过标记</label><div class="watch">'+watchBtns+'</div>'
+    +((rec.watch==="partial"||rec.watch==="onsite"||rec.watch==="full")
+      ? '<label class="lab">看过哪几小局</label><div class="gwatch">'+slots.map(function(s){
+          var on=rec.watchedGames.indexOf(s.no)>=0;
+          return '<label class="'+(on?"on":"")+'"><input type="checkbox" data-watched-game="'+s.no+'"'+(on?" checked":"")+'>第'+s.no+'局</label>';
+        }).join("")+'</div>'
+      : '')
+    +'<label class="lab">本次二路主播</label>'
+    +'<input class="txt" data-field="second" list="secondList" placeholder="主播名，或填官方主直播间/现场" value="'+esc(rec.second)+'">'
+    +chipsHtml()
+    +'<label class="lab">大场批注</label>'
+    +'<textarea data-field="note" placeholder="写下你对这场比赛的想法…">'+esc(rec.note)+'</textarea>'
+    +'<div class="saved" data-saved></div></div>'
+    +gamesHtml
+    +'<div class="src">来源：'+esc(m.source||"")+(m.sourceUrl?' · <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener">原文</a>':"")+'</div>'
+    +'</div></article>';
+}
+function gameHtml(m,s){
+  var g=s.g, rec=gRec(m.stableKey,s.no);
+  var watched=mRec(m.stableKey).watchedGames.indexOf(s.no)>=0;
+  var gk=m.stableKey+":"+s.no;
+  var title="第"+s.no+"局";
+  if(g&&g.winner&&!settings.hideScore) title+=" · "+g.winner+" 胜";
+  var badges="";
+  if(watched) badges+='<span class="badge watched personal">看过</span>';
+  if(rec.second) badges+='<span class="badge second personal">二路：'+esc(rec.second)+'</span>';
+  if(rec.note) badges+='<span class="badge note personal">已批注</span>';
+  var body="";
+  if(g){
+    body+='<div class="bp"><b>蓝方 '+esc(g.blueTeam||"")+'</b><br>禁用：'+esc(g.blueBans||"待更新")+'<br>选用：'+esc(g.bluePicks||"待更新")+'</div>'
+      +'<div class="bp" style="margin-top:6px"><b>红方 '+esc(g.redTeam||"")+'</b><br>禁用：'+esc(g.redBans||"待更新")+'<br>选用：'+esc(g.redPicks||"待更新")+'</div>';
+    if(settings.hideScore){
+      body+='<div class="mvp">胜方与 MVP 已隐藏</div>';
+    }else if(g.mvpPlayer){
+      body+='<div class="mvp">MVP：<b>'+esc(g.mvpPlayer)+'</b>'+(g.mvpHero?" · "+esc(g.mvpHero):"")
+        +(g.mvpSource?'<div class="src">'+esc(g.mvpSource)+(g.sourceUrl?' · <a href="'+esc(g.sourceUrl)+'" target="_blank" rel="noopener">原文</a>':"")+'</div>':"")+'</div>';
+    }else{
+      body+='<div class="mvp">MVP 待更新</div>';
+    }
+  }else{
+    body+='<div class="empty">这一局还没打 / BP 待更新，可以先写批注。</div>';
+  }
+  body+='<div class="personal"><label class="gwatched"><input type="checkbox" data-watched-game="'+s.no+'"'+(watched?" checked":"")+'>看过此局</label>'
+    +'<label class="lab">本局批注</label>'
+    +'<textarea data-gfield="note" placeholder="这一局的想法…">'+esc(rec.note)+'</textarea>'
+    +'<label class="lab">本局二路（可选，留空同大场）</label>'
+    +'<input class="txt" data-gfield="second" list="secondList" placeholder="中途换二路时填" value="'+esc(rec.second)+'">'
+    +'<div class="saved" data-gsaved></div></div>';
+  return '<div class="game'+(openGames[gk]?" open":"")+'" data-game="'+s.no+'">'
+    +'<div class="ghead" data-toggle-game><span class="t">'+esc(title)+'</span>'+badges+'<span style="color:#7a97b3">▾</span></div>'
+    +'<div class="gdetail">'+body+'</div></div>';
+}
+function currentFilter(){
+  return {q:document.getElementById("q").value.trim().toLowerCase(),
+          team:document.getElementById("teamSel").value};
+}
+function matchVisible(m,f){
+  if(f.team && m.teamA!==f.team && m.teamB!==f.team) return false;
+  if(!f.q) return true;
+  var rec=mRec(m.stableKey);
+  var hay=(m.teamA+" "+m.teamB+" "+(rec.second||"")).toLowerCase();
+  var slots=gameSlots(m);
+  for(var i=0;i<slots.length;i++){ hay+=" "+(gRec(m.stableKey,slots[i].no).second||"").toLowerCase(); }
+  return hay.indexOf(f.q)>=0;
+}
+function render(){
+  renderToday();
+  var f=currentFilter();
+  var html="", lastDate="";
+  matches.forEach(function(m){
+    if(!matchVisible(m,f)) return;
+    if(m.matchDate!==lastDate){ lastDate=m.matchDate; html+='<h2 class="date">'+fmtDate(m.matchDate)+'（'+m.matchDate+'）</h2>'; }
+    html+=matchCard(m);
+  });
+  document.getElementById("list").innerHTML=html||'<div class="panel">没有符合条件的比赛。</div>';
+  refreshSecondList();
+}
+function applySettings(){
+  document.body.classList.toggle("hide-notes",!!settings.hideNotes);
+  var bs=document.getElementById("btnScore"), bn=document.getElementById("btnNotes");
+  bs.textContent=settings.hideScore?"显示比分":"隐藏比分";
+  bs.classList.toggle("on",!!settings.hideScore);
+  bn.textContent=settings.hideNotes?"显示批注":"隐藏批注";
+  bn.classList.toggle("on",!!settings.hideNotes);
+}
+document.getElementById("btnScore").addEventListener("click",function(){
+  settings.hideScore=!settings.hideScore; lsSet("settings",settings); applySettings(); render();
+});
+document.getElementById("btnNotes").addEventListener("click",function(){
+  settings.hideNotes=!settings.hideNotes; lsSet("settings",settings); applySettings();
+});
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("teamSel").addEventListener("change",render);
+(function initTeams(){
+  var set={};
+  matches.forEach(function(m){ set[m.teamA]=1; set[m.teamB]=1; });
+  var sel=document.getElementById("teamSel");
+  Object.keys(set).sort().forEach(function(t){
+    var o=document.createElement("option"); o.value=t; o.textContent=t; sel.appendChild(o);
+  });
+})();
+var saveTimers={};
+function markSaved(el){
+  var box=el.closest(".detail,.gdetail");
+  var s=box?box.querySelector("[data-saved],[data-gsaved]"):null;
+  if(s) s.textContent="已保存 "+new Date().toLocaleTimeString("zh-CN",{hour12:false});
+}
+document.getElementById("list").addEventListener("click",function(e){
+  var chip=e.target.closest("[data-chip]");
+  if(chip){
+    var card=chip.closest(".card");
+    var input=card.querySelector('[data-field="second"]');
+    input.value=chip.getAttribute("data-chip");
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    return;
+  }
+  var wg=e.target.closest("[data-watched-game]");
+  if(wg){
+    var cardW=wg.closest(".card"), keyW=cardW.getAttribute("data-key");
+    var mW=matches.filter(function(x){return x.stableKey===keyW;})[0];
+    var recW=mRec(keyW), noW=Number(wg.getAttribute("data-watched-game"));
+    if(wg.checked){ if(recW.watchedGames.indexOf(noW)<0) recW.watchedGames.push(noW); }
+    else recW.watchedGames=recW.watchedGames.filter(function(n){return n!==noW;});
+    recW.watchedGames.sort(function(a,b){return a-b;});
+    if(mW) autoWatch(mW,recW);
+    lsSet("match:"+keyW,recW); render(); return;
+  }
+  var watch=e.target.closest("[data-watch]");
+  if(watch){
+    var card2=watch.closest(".card"), key=card2.getAttribute("data-key");
+    var m2=matches.filter(function(x){return x.stableKey===key;})[0];
+    var rec=mRec(key), w=watch.getAttribute("data-watch");
+    if(rec.watch===w){ rec.watch=""; }
+    else{
+      rec.watch=w;
+      if(w==="full"&&m2) rec.watchedGames=playedNos(m2).slice();
+      if(w==="none") rec.watchedGames=[];
+      // partial / onsite 保留已有勾选，可继续调整
+    }
+    lsSet("match:"+key,rec); render(); return;
+  }
+  var gh=e.target.closest("[data-toggle-game]");
+  if(gh){
+    var game=gh.closest(".game"), card3=gh.closest(".card");
+    var gk=card3.getAttribute("data-key")+":"+game.getAttribute("data-game");
+    openGames[gk]=!openGames[gk]; game.classList.toggle("open",!!openGames[gk]); return;
+  }
+  var head=e.target.closest("[data-toggle-match]");
+  if(head){
+    var card4=head.closest(".card"), k=card4.getAttribute("data-key");
+    openMatches[k]=!openMatches[k]; card4.classList.toggle("open",!!openMatches[k]);
+  }
+});
+document.getElementById("list").addEventListener("input",function(e){
+  var el=e.target;
+  if(el.getAttribute&&el.getAttribute("data-watched-game")) return;
+  var card=el.closest(".card");
+  if(!card) return;
+  var key=card.getAttribute("data-key");
+  var game=el.closest(".game");
+  var id=key+":"+(game?game.getAttribute("data-game"):"match")+":"+(el.getAttribute("data-field")||el.getAttribute("data-gfield"));
+  clearTimeout(saveTimers[id]);
+  saveTimers[id]=setTimeout(function(){
+    if(game){
+      var no=Number(game.getAttribute("data-game"));
+      var rec=gRec(key,no);
+      rec[el.getAttribute("data-gfield")]=el.value;
+      lsSet("game:"+key+":"+no,rec);
+    }else if(el.getAttribute("data-field")){
+      var rec2=mRec(key);
+      rec2[el.getAttribute("data-field")]=el.value;
+      lsSet("match:"+key,rec2);
+    }
+    markSaved(el); refreshSecondList();
+  },350);
+});
+document.getElementById("btnExport").addEventListener("click",function(){
+  var out={app:"kpl2027-friend",exportedAt:new Date().toISOString(),data:{}};
+  for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k&&k.indexOf(LS_PREFIX)===0) out.data[k]=localStorage.getItem(k);
+  }
+  var blob=new Blob([JSON.stringify(out,null,1)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="kpl2027-批注备份.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+document.getElementById("btnImport").addEventListener("click",function(){
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change",function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var obj=JSON.parse(reader.result);
+      var data=obj.data||obj, n=0;
+      Object.keys(data).forEach(function(k){
+        if(k.indexOf(LS_PREFIX)===0){ localStorage.setItem(k,data[k]); n++; }
+      });
+      settings=lsGet("settings",settings); applySettings(); render();
+      document.getElementById("footMsg").textContent="导入成功，共 "+n+" 条记录。";
+    }catch(err){
+      document.getElementById("footMsg").textContent="导入失败：文件格式不对。";
+    }
+  };
+  reader.readAsText(file);
+  e.target.value="";
+});
+applySettings();
+render();
+</script>
+</body>
+</html>
